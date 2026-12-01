@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+import boto3
+import uuid
 
 app = FastAPI(
     title="AWS 3-Tier DevOps Project",
@@ -6,7 +10,24 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# AWS DynamoDB Connection
+dynamodb = boto3.resource(
+    "dynamodb",
+    region_name="ap-south-1"
+)
 
+table = dynamodb.Table("Task")
+
+
+# Task Model
+class Task(BaseModel):
+    title: str
+    description: Optional[str] = None
+    status: str = "Pending"
+    priority: str = "Medium"
+
+
+# Home API
 @app.get("/")
 def home():
     return {
@@ -15,6 +36,7 @@ def home():
     }
 
 
+# Health Check
 @app.get("/health")
 def health_check():
     return {
@@ -22,6 +44,7 @@ def health_check():
     }
 
 
+# About API
 @app.get("/about")
 def about():
     return {
@@ -30,7 +53,120 @@ def about():
             "Python",
             "FastAPI",
             "AWS",
+            "DynamoDB",
             "Docker",
             "Terraform"
         ]
+    }
+
+
+# CREATE TASK
+@app.post("/tasks")
+def create_task(task: Task):
+
+    task_id = str(uuid.uuid4())
+
+    new_task = {
+        "Task_id": task_id,
+        "title": task.title,
+        "description": task.description,
+        "status": task.status,
+        "priority": task.priority
+    }
+
+    table.put_item(Item=new_task)
+
+    return {
+        "message": "Task created successfully",
+        "task": new_task
+    }
+
+
+# GET ALL TASKS
+@app.get("/tasks")
+def get_tasks():
+
+    response = table.scan()
+
+    return {
+        "total_tasks": len(response["Items"]),
+        "tasks": response["Items"]
+    }
+
+
+# GET SINGLE TASK
+@app.get("/tasks/{task_id}")
+def get_task(task_id: str):
+
+    response = table.get_item(
+        Key={
+            "Task_id": task_id
+        }
+    )
+
+    if "Item" not in response:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    return response["Item"]
+
+
+# UPDATE TASK
+@app.put("/tasks/{task_id}")
+def update_task(task_id: str, updated_task: Task):
+
+    response = table.get_item(
+        Key={
+            "Task_id": task_id
+        }
+    )
+
+    if "Item" not in response:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    updated_item = {
+        "Task_id": task_id,
+        "title": updated_task.title,
+        "description": updated_task.description,
+        "status": updated_task.status,
+        "priority": updated_task.priority
+    }
+
+    table.put_item(Item=updated_item)
+
+    return {
+        "message": "Task updated successfully",
+        "task": updated_item
+    }
+
+
+# DELETE TASK
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: str):
+
+    response = table.get_item(
+        Key={
+            "Task_id": task_id
+        }
+    )
+
+    if "Item" not in response:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    table.delete_item(
+        Key={
+            "Task_id": task_id
+        }
+    )
+
+    return {
+        "message": "Task deleted successfully"
     }
