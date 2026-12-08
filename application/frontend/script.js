@@ -10,18 +10,18 @@ async function loadTasks() {
         taskList.innerHTML = "";
 
         tasks.forEach(task => {
-            const div = document.createElement("div");
+        const div = document.createElement("div");
+        div.className = "task-card";
 
-            div.innerHTML = `
-                <h3>${task.title}</h3>
-                <p>${task.description || ""}</p>
-                <p>Status: ${task.status}</p>
-                <p>Priority: ${task.priority}</p>
-                <button onclick="deleteTask('${task.Task_id}')">
-                    Delete
-                </button>
-                <hr>
-            `;
+        div.innerHTML = `
+            <h3>${task.title}</h3>
+            <p>${task.description || ""}</p>
+            <p>Status: ${task.status}</p>
+            <p>Priority: ${task.priority}</p>
+            <button class="delete-btn" onclick="deleteTask('${task.Task_id}')">
+                Delete
+            </button>
+        `;
 
             taskList.appendChild(div);
         });
