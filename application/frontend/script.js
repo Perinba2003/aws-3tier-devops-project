@@ -48,7 +48,7 @@ async function createTask() {
     });
 
     if (response.ok) {
-        // alert("Task created successfully");
+        alert("Task created successfully");
         document.getElementById("title").value = "";
         document.getElementById("description").value = "";
         loadTasks();
@@ -62,12 +62,12 @@ async function deleteTask(taskId) {
         method: "DELETE"
     });
 
-    // if (response.ok) {
-    //     alert("Task deleted successfully");
-    //     loadTasks();
-    // } else {
-    //     alert("Failed to delete task");
-    // }
+    if (response.ok) {
+        alert("Task deleted successfully");
+        loadTasks();
+    } else {
+        alert("Failed to delete task");
+    }
 }
 
 loadTasks();
