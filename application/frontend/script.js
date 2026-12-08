@@ -3,7 +3,8 @@ const API_URL = window.location.origin;
 async function loadTasks() {
     try {
         const response = await fetch(`${API_URL}/tasks`);
-        const tasks = await response.json();
+        const data = await response.json();
+        const tasks = data.tasks;
 
         const taskList = document.getElementById("taskList");
         taskList.innerHTML = "";

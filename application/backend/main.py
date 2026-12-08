@@ -41,6 +41,12 @@ class Task(BaseModel):
 def home():
     return FileResponse("frontend/index.html")
 
+@app.get("/script.js")
+def get_script():
+    return FileResponse(
+        "frontend/script.js",
+        media_type="application/javascript"
+    )
 
 # Health Check
 @app.get("/health")
