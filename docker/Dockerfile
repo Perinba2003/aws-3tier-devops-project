@@ -7,6 +7,7 @@ COPY application/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY application/backend ./backend
+COPY application/frontend ./frontend
 
 EXPOSE 8000
 
