@@ -49,11 +49,11 @@ def get_script():
     )
 
     @app.get("/style.css")
-def get_css():
-    return FileResponse(
-        "frontend/style.css",
-        media_type="text/css"
-    )
+    def get_css():
+        return FileResponse(
+            "frontend/style.css",
+            media_type="text/css"
+        )
 
 # Health Check
 @app.get("/health")
