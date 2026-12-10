@@ -1,86 +1,122 @@
-const API_URL = window.location.origin;
+const API_URL = "/tasks";
 
-// LOAD ALL TASKS
+// Load all tasks
 async function loadTasks() {
-    try {
-        const response = await fetch(`${API_URL}/tasks`);
-        const data = await response.json();
-        const tasks = data.tasks;
+    const taskList = document.getElementById("taskList");
 
-        const taskList = document.getElementById("taskList");
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Failed to load tasks");
+        }
+
+        const data = await response.json();
+        const tasks = data.tasks || [];
+
         taskList.innerHTML = "";
 
+        if (tasks.length === 0) {
+            taskList.innerHTML = "<p>No tasks available.</p>";
+            return;
+        }
+
         tasks.forEach(task => {
-            const div = document.createElement("div");
-            div.className = "task-card";
+            const taskCard = document.createElement("div");
+            taskCard.className = "task-card";
 
-            div.innerHTML = `
-                <h3>${task.title}</h3>
-                <p>${task.description || ""}</p>
-                <p>Status: ${task.status}</p>
-                <p>Priority: ${task.priority}</p>
+            const title = escapeHTML(task.title || "Untitled");
+            const description = escapeHTML(task.description || "No description");
+            const status = escapeHTML(task.status || "Pending");
+            const priority = escapeHTML(task.priority || "Normal");
 
-                <button onclick="editTask('${task.Task_id}')">
+            taskCard.innerHTML = `
+                <h3>${title}</h3>
+                <p>${description}</p>
+                <p><strong>Status:</strong> ${status}</p>
+                <p><strong>Priority:</strong> ${priority}</p>
+
+                <button onclick="editTask('${task.task_id}')">
                     Update
                 </button>
 
-                <button class="delete-btn"
-                    onclick="deleteTask('${task.Task_id}')">
+                <button onclick="deleteTask('${task.task_id}')">
                     Delete
                 </button>
             `;
 
-            taskList.appendChild(div);
+            taskList.appendChild(taskCard);
         });
 
     } catch (error) {
-        console.error("Error loading tasks:", error);
+        console.error("Error:", error);
+        taskList.innerHTML = "<p>Unable to load tasks.</p>";
     }
 }
 
-// CREATE TASK
-async function createTask() {
-    const title = document.getElementById("title").value;
-    const description = document.getElementById("description").value;
+// Prevent HTML injection when displaying task values
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
 
-    if (!title.trim()) {
+// Create new task
+async function createTask() {
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+
+    if (!title) {
         alert("Please enter task title");
         return;
     }
 
     try {
-        const response = await fetch(`${API_URL}/tasks`, {
+        const response = await fetch(API_URL, {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({title, description})
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: title,
+                description: description
+            })
         });
 
-        if (response.ok) {
-            alert("Task created successfully");
-            document.getElementById("title").value = "";
-            document.getElementById("description").value = "";
-            loadTasks();
-        } else {
-            alert("Failed to create task");
+        if (!response.ok) {
+            throw new Error("Task creation failed");
         }
+
+        alert("Task created successfully!");
+
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+
+        loadTasks();
+
     } catch (error) {
-        console.error(error);
-        alert("Server connection failed");
+        console.error("Error:", error);
+        alert("Unable to create task");
     }
 }
 
-// EDIT TASK
+// Edit task
 async function editTask(taskId) {
     try {
-        const response = await fetch(`${API_URL}/tasks/${taskId}`);
+        const response = await fetch(`${API_URL}/${taskId}`);
+
         if (!response.ok) {
-            alert("Unable to fetch task");
-            return;
+            throw new Error("Task not found");
         }
 
         const task = await response.json();
 
         const newTitle = prompt("Enter new task title:", task.title);
+
         if (newTitle === null) return;
 
         if (!newTitle.trim()) {
@@ -92,65 +128,95 @@ async function editTask(taskId) {
             "Enter new description:",
             task.description || ""
         );
+
         if (newDescription === null) return;
 
-        await updateTask(taskId, newTitle, newDescription,
-                         task.status, task.priority);
+        const newStatus = prompt(
+            "Enter status (Pending / In Progress / Completed):",
+            task.status || "Pending"
+        );
+
+        if (newStatus === null) return;
+
+        const newPriority = prompt(
+            "Enter priority (Low / Medium / High):",
+            task.priority || "Normal"
+        );
+
+        if (newPriority === null) return;
+
+        await updateTask(
+            taskId,
+            newTitle.trim(),
+            newDescription.trim(),
+            newStatus.trim(),
+            newPriority.trim()
+        );
 
     } catch (error) {
-        console.error(error);
-        alert("Error editing task");
+        console.error("Error:", error);
+        alert("Unable to edit task");
     }
 }
 
-// UPDATE TASK
+// Update task
 async function updateTask(taskId, title, description, status, priority) {
     try {
-        const response = await fetch(`${API_URL}/tasks/${taskId}`, {
+        const response = await fetch(`${API_URL}/${taskId}`, {
             method: "PUT",
-            headers: {"Content-Type": "application/json"},
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({
-                title,
-                description,
-                status,
-                priority
+                title: title,
+                description: description,
+                status: status,
+                priority: priority
             })
         });
 
-        if (response.ok) {
-            alert("Task updated successfully");
-            loadTasks();
-        } else {
-            alert("Failed to update task");
+        if (!response.ok) {
+            throw new Error("Task update failed");
         }
+
+        alert("Task updated successfully!");
+
+        loadTasks();
+
     } catch (error) {
-        console.error(error);
-        alert("Server connection failed");
+        console.error("Error:", error);
+        alert("Unable to update task");
     }
 }
 
-// DELETE TASK
+// Delete task
 async function deleteTask(taskId) {
-    if (!confirm("Are you sure you want to delete this task?")) {
-        return;
-    }
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this task?"
+    );
+
+    if (!confirmDelete) return;
 
     try {
-        const response = await fetch(`${API_URL}/tasks/${taskId}`, {
+        const response = await fetch(`${API_URL}/${taskId}`, {
             method: "DELETE"
         });
 
-        if (response.ok) {
-            alert("Task deleted successfully");
-            loadTasks();
-        } else {
-            alert("Failed to delete task");
+        if (!response.ok) {
+            throw new Error("Task deletion failed");
         }
+
+        alert("Task deleted successfully!");
+
+        loadTasks();
+
     } catch (error) {
-        console.error(error);
-        alert("Server connection failed");
+        console.error("Error:", error);
+        alert("Unable to delete task");
     }
 }
 
-// INITIAL LOAD
-loadTasks();
+// Load tasks when page opens
+document.addEventListener("DOMContentLoaded", () => {
+    loadTasks();
+});
