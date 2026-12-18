@@ -71,6 +71,26 @@ flowchart TD
 - REST API integration
 - Load balancing through ALB
 
+## Project Screenshots
+
+### 1. EC2 Instance
+![EC2 Instance](ec2-instance.png)
+
+### 2. Application Load Balancer
+![Application Load Balancer](application-load-balancer.png)
+
+### 3. CloudWatch Dashboard
+![CloudWatch Dashboard](cloudwatch-dashboard.png)
+
+### 4. GitHub Actions CI/CD Pipeline
+![GitHub Actions](github-actions.png)
+
+### 5. Web Application
+![Web Application](application-website.png)
+
+### 6. DynamoDB Table
+![DynamoDB Table](dynamodb-table.png)
+
 ## Deployment Workflow
 
 1. Developer pushes code to GitHub.
