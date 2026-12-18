@@ -4,7 +4,26 @@
 
 This project demonstrates an AWS-based web application deployment using DevOps practices, cloud infrastructure, containerization, and CI/CD automation.
 
-The application is developed using FastAPI and uses Amazon DynamoDB as its database.
+The application is developed using FastAPI and uses Amazon DynamoDB as its database. Docker is used to containerize the application, while GitHub Actions automates the build and deployment process.
+
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[User / Browser] --> B[Application Load Balancer]
+    B --> C[EC2 Instance]
+    C --> D[Docker Container]
+    D --> E[FastAPI Backend]
+    E --> F[Amazon DynamoDB]
+
+    G[Developer] --> H[GitHub Repository]
+    H --> I[GitHub Actions]
+    I --> J[Build Docker Image]
+    J --> K[GitHub Container Registry]
+    K --> C
+
+    C --> L[Amazon CloudWatch]
+```
 
 ## Architecture
 
@@ -65,6 +84,32 @@ The application is developed using FastAPI and uses Amazon DynamoDB as its datab
 
 Terraform is used to manage and configure AWS infrastructure.
 
+The project uses Terraform to configure:
+
+- Application Load Balancer
+- Target Group
+- ALB Listener
+- Security Groups
+- Existing AWS infrastructure references
+
+## Monitoring
+
+Amazon CloudWatch is used to monitor EC2 instance performance.
+
+Monitoring includes:
+
+- CPU Utilization
+- CloudWatch Dashboard
+- CPU Utilization Alarm
+- SNS Email Notifications
+
+## Project Repository
+
+GitHub Repository:
+
+https://github.com/Perinba2003/aws-3tier-devops-project
+
 ## Author
 
-V Perinbaraj B.Sc. Computer Science Graduate
+V Perinbaraj  
+B.Sc. Computer Science Graduate
