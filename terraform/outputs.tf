@@ -33,3 +33,26 @@ output "existing_igw_id" {
 output "existing_route_table_id" {
   value = data.aws_route_table.existing_rt.id
 }
+output "existing_subnet_2_id" {
+  value = data.aws_subnet.existing_subnet_2.id
+}
+output "alb_dns_name" {
+  description = "Application Load Balancer DNS name"
+  value       = aws_lb.project_alb.dns_name
+}
+
+output "alb_arn" {
+  description = "Application Load Balancer ARN"
+  value       = aws_lb.project_alb.arn
+}
+output "existing_subnet_2_az" {
+  value = data.aws_subnet.existing_subnet_2.availability_zone
+}
+
+output "existing_subnet_3_id" {
+  value = data.aws_subnet.existing_subnet_3.id
+}
+
+output "existing_subnet_3_az" {
+  value = data.aws_subnet.existing_subnet_3.availability_zone
+}
