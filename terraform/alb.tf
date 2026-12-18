@@ -4,10 +4,11 @@ resource "aws_lb" "project_alb" {
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id]
 
-  subnets = [
-    data.aws_subnet.existing_subnet_2.id,
-    data.aws_subnet.existing_subnet_3.id
-  ]
+ subnets = [
+  data.aws_subnet.existing_subnet.id,
+  data.aws_subnet.existing_subnet_2.id,
+  data.aws_subnet.existing_subnet_3.id
+] 
 
   tags = {
     Name = "DevOps-Project-ALB"
